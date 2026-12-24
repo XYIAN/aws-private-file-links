@@ -54,5 +54,11 @@ jobs:
       - run: npm ci
       - run: docker compose up --detach --wait
       - run: npm run test:integration
+      - name: Start the local service as the README describes
+        run: |
+          npm run start:local &
+          curl --fail-with-body --retry 10 --retry-connrefused --retry-delay 1 \
+            localhost:3000/files -H 'x-user-id: ana' \
+            -d '{"name":"hello.txt","contentType":"text/plain","sizeInBytes":5}'
       - if: failure()
         run: docker compose logs
