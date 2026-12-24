@@ -74,6 +74,20 @@ describe('FileLinksStack', () => {
     ]);
   });
 
+  it('gives the function no other access than writing its log', () => {
+    const roles = Object.values(template.findResources('AWS::IAM::Role'));
+    const logging = ':iam::aws:policy/service-role/AWSLambdaBasicExecutionRole';
+    expect(roles).toHaveLength(1);
+    expect(roles).toMatchObject([
+      {
+        Properties: {
+          ManagedPolicyArns: [{ 'Fn::Join': ['', ['arn:', { Ref: 'AWS::Partition' }, logging]] }],
+        },
+      },
+    ]);
+    template.hasResourceProperties('AWS::IAM::Role', { Policies: Match.absent() });
+  });
+
   it('tells the function which bucket to use', () => {
     const [bucketId] = Object.keys(template.findResources('AWS::S3::Bucket'));
     template.hasResourceProperties('AWS::Lambda::Function', {
