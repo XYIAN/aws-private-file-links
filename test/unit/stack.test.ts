@@ -95,15 +95,18 @@ describe('FileLinksStack', () => {
     });
   });
 
-  it('asks for a valid token on every route', () => {
+  it('asks for a token with the right scope on every route', () => {
     const routes = Object.values(template.findResources('AWS::ApiGatewayV2::Route')) as {
-      Properties: { RouteKey: string; AuthorizationType: string };
+      Properties: { RouteKey: string; AuthorizationType: string; AuthorizationScopes: string[] };
     }[];
     expect(
-      routes.map(({ Properties }) => [Properties.RouteKey, Properties.AuthorizationType]).sort(),
+      routes
+        .map(({ Properties }) => Properties)
+        .map((route) => [route.RouteKey, route.AuthorizationType, route.AuthorizationScopes])
+        .sort(),
     ).toEqual([
-      ['GET /files/{id}/link', 'JWT'],
-      ['POST /files', 'JWT'],
+      ['GET /files/{id}/link', 'JWT', ['files:read']],
+      ['POST /files', 'JWT', ['files:write']],
     ]);
     template.hasResourceProperties('AWS::ApiGatewayV2::Authorizer', {
       AuthorizerType: 'JWT',
