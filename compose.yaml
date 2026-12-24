@@ -1,0 +1,21 @@
+services:
+  s3:
+    image: ghcr.io/versity/versitygw:v1.12.0
+    ports:
+      - '127.0.0.1:7070:7070'
+    environment:
+      ROOT_ACCESS_KEY: local
+      ROOT_SECRET_KEY: local-secret
+      VGW_PORT: ':7070'
+      VGW_HEALTH: /health
+      VGW_BACKEND: posix
+      VGW_BACKEND_ARG: /data
+    volumes:
+      - files:/data
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '-', 'http://127.0.0.1:7070/health']
+      interval: 1s
+      retries: 30
+
+volumes:
+  files:
