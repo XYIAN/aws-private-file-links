@@ -5,8 +5,11 @@ import { HttpProblem } from './problem.ts';
 
 const MAX_SIZE_IN_BYTES = 25 * 1024 * 1024;
 
-// S3 allows 2 KB of metadata. A character can take 9 bytes once it is encoded.
-const MAX_NAME_LENGTH = 150;
+// The encoded name and user id share the 2 KB that S3 allows for metadata.
+const MAX_NAME_LENGTH = 120;
+const USER_ID = /^[\x20-\x7e]{1,255}$/;
+
+const MAX_CONTENT_TYPE_LENGTH = 127;
 
 const fileDetailsSchema = z.strictObject({
   name: z
@@ -16,14 +19,17 @@ const fileDetailsSchema = z.strictObject({
     .refine((name) => name.isWellFormed() && !/[\p{Cc}/\\]/u.test(name), {
       error: 'Must not contain slashes, control characters or broken characters.',
     }),
-  contentType: z.string().regex(/^[\w.+-]+\/[\w.+-]+$/, 'Must look like type/subtype.'),
+  contentType: z
+    .string()
+    .max(MAX_CONTENT_TYPE_LENGTH)
+    .regex(/^[\w.+-]+\/[\w.+-]+$/, 'Must look like type/subtype.'),
   sizeInBytes: z.int().min(1).max(MAX_SIZE_IN_BYTES),
 });
 
 export function readUserId(event: APIGatewayProxyEventV2WithJWTAuthorizer): string {
   const { sub } = event.requestContext.authorizer.jwt.claims;
-  if (typeof sub !== 'string' || sub === '') {
-    throw new HttpProblem(401, 'The token does not name a user.');
+  if (typeof sub !== 'string' || !USER_ID.test(sub)) {
+    throw new HttpProblem(401, 'The token does not name a valid user.');
   }
   return sub;
 }
