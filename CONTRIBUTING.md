@@ -7,8 +7,7 @@
 5. Run `npm run check` before you push. It checks formatting, lint, types and unit
    tests. CI also synthesises the stack and runs the integration tests.
 
-Because of step 2, some commits on `main` fail their tests on purpose. Each `test:` commit that
-describes new behaviour is followed by the commit that makes it pass. When you use `git bisect`, skip
-the `test:` commits.
+Because of step 2, some commits on `main` fail their tests on purpose. The commit that follows makes
+them pass. When `git bisect` stops at one of these, use `git bisect skip`.
 
 Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
