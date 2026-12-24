@@ -1,0 +1,19 @@
+name: Change
+description: Something the service should do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: The outcome, and who it helps.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: Statements that can be shown true or false.
+      value: '- [ ] '
+    validations:
+      required: true
