@@ -1,5 +1,5 @@
-import { S3Client, type S3ClientConfig } from '@aws-sdk/client-s3';
 import { describe, expect, it } from 'vitest';
+import { createS3Client } from '../../src/files/s3-client.ts';
 import { S3FileStore } from '../../src/files/s3-file-store.ts';
 
 interface SentRequest {
@@ -17,11 +17,11 @@ function createStore(answer: { statusCode: number; headers?: Record<string, stri
       return Promise.resolve({ response: { headers: {}, ...answer } });
     },
   };
-  const client = new S3Client({
+  const client = createS3Client({
     region: 'eu-west-1',
     credentials: { accessKeyId: 'test', secretAccessKey: 'test' },
     maxAttempts: 1,
-    requestHandler: requestHandler as unknown as NonNullable<S3ClientConfig['requestHandler']>,
+    requestHandler,
   });
   return { store: new S3FileStore(client, 'private-files', 300), sent };
 }
