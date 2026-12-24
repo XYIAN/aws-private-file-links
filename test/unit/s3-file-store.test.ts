@@ -1,28 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { createS3Client } from '../../src/files/s3-client.ts';
 import { S3FileStore } from '../../src/files/s3-file-store.ts';
+import { createFakeS3 } from './fake-s3.ts';
 
-interface SentRequest {
-  method: string;
-  hostname: string;
-  path: string;
-}
-
-/** Runs the real AWS SDK, but answers its HTTP requests here instead of on the network. */
-function createStore(answer: { statusCode: number; headers?: Record<string, string> }) {
-  const sent: SentRequest[] = [];
-  const requestHandler = {
-    handle: (request: SentRequest) => {
-      sent.push(request);
-      return Promise.resolve({ response: { headers: {}, ...answer } });
-    },
-  };
-  const client = createS3Client({
-    region: 'eu-west-1',
-    credentials: { accessKeyId: 'test', secretAccessKey: 'test' },
-    maxAttempts: 1,
-    requestHandler,
-  });
+function createStore(answer: Parameters<typeof createFakeS3>[0]) {
+  const { client, sent } = createFakeS3(answer);
   return { store: new S3FileStore(client, 'private-files', 300), sent };
 }
 
