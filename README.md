@@ -96,15 +96,16 @@ Ask again as `x-user-id: ben` and the answer is 404.
   [Decision 2](docs/adr/0002-owner-stored-with-the-file.md)
 - **Tests use the real SDK.** Only the network is replaced.
   [Decision 3](docs/adr/0003-tests-without-an-aws-account.md)
-- **Few permissions.** The function can read and write under `files/` and see whether a file exists.
-  A test fails if it gets more.
+- **Few permissions.** The function can read and write under `files/`, list the bucket
+  ([why](docs/adr/0002-owner-stored-with-the-file.md)) and write its own log. A test fails if its
+  role gets more.
 
 [docs/architecture.md](docs/architecture.md) has a diagram and the job of each file.
 
 ## What is left out
 
 - **A deployment.** The CDK stack is synthesised and checked, not deployed. It expects a token issuer
-  that you already have.
+  that you already have, with the scopes `files:read` and `files:write`.
 - **Uploads from a web page.** The bucket has no CORS rules, so browsers cannot send files to it yet.
 - **Virus scanning.** Contents are not checked. The type is what the uploader says it is.
 - **Listing, sharing and deleting files.**
