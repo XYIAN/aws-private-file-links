@@ -70,11 +70,12 @@ describe('handler', () => {
 
     it.each([
       ['name', { ...report, name: '' }],
-      ['name', { ...report, name: 'x'.repeat(151) }],
+      ['name', { ...report, name: 'x'.repeat(121) }],
       ['name', { ...report, name: 'folder/report.pdf' }],
       ['name', { ...report, name: 'line\nbreak.pdf' }],
       ['name', { ...report, name: 'broken \ud800.pdf' }],
       ['contentType', { ...report, contentType: 'pdf' }],
+      ['contentType', { ...report, contentType: `text/${'x'.repeat(123)}` }],
       ['contentType', { ...report, contentType: 'text/plain\r\nx-injected: 1' }],
       ['sizeInBytes', { ...report, sizeInBytes: 0 }],
       ['sizeInBytes', { ...report, sizeInBytes: 1.5 }],
@@ -90,6 +91,17 @@ describe('handler', () => {
     it('accepts the largest allowed file', async () => {
       const largest = { ...report, sizeInBytes: 25 * 1024 * 1024 };
       expect((await send(createUploadEvent(largest))).statusCode).toBe(201);
+    });
+
+    it('accepts the longest name and user id, which together fit in S3 metadata', async () => {
+      const name = '文'.repeat(120);
+      const sub = '|'.repeat(255);
+      const body = JSON.stringify({ ...report, name });
+      const response = await send(createEvent({ routeKey: 'POST /files', body, claims: { sub } }));
+      expect(response.statusCode).toBe(201);
+
+      const metadata = `owner-id${encodeURIComponent(sub)}file-name${encodeURIComponent(name)}`;
+      expect(metadata.length).toBeLessThanOrEqual(2048);
     });
 
     it('refuses an owner chosen by the client', async () => {
@@ -138,13 +150,16 @@ describe('handler', () => {
     );
   });
 
-  it.each([{}, { sub: '' }])('answers 401 when the token names no user: %j', async (claims) => {
-    const response = await send(
-      createEvent({ routeKey: 'GET /files/{id}/link', id: fileId, claims }),
-    );
-    expect(response.statusCode).toBe(401);
-    expect(links.createDownload).not.toHaveBeenCalled();
-  });
+  it.each([{}, { sub: '' }, { sub: 'x'.repeat(256) }, { sub: 'añа' }])(
+    'answers 401 when the token names no user: %j',
+    async (claims) => {
+      const response = await send(
+        createEvent({ routeKey: 'GET /files/{id}/link', id: fileId, claims }),
+      );
+      expect(response.statusCode).toBe(401);
+      expect(links.createDownload).not.toHaveBeenCalled();
+    },
+  );
 
   it('answers 404 for a route it does not know', async () => {
     expect((await send(createEvent({ routeKey: 'DELETE /files' }))).statusCode).toBe(404);
