@@ -57,8 +57,18 @@ export class FileLinksStack extends Stack {
       }),
     });
     const integration = new HttpLambdaIntegration('ServiceIntegration', service);
-    api.addRoutes({ path: '/files', methods: [HttpMethod.POST], integration });
-    api.addRoutes({ path: '/files/{id}/link', methods: [HttpMethod.GET], integration });
+    api.addRoutes({
+      path: '/files',
+      methods: [HttpMethod.POST],
+      integration,
+      authorizationScopes: ['files:write'],
+    });
+    api.addRoutes({
+      path: '/files/{id}/link',
+      methods: [HttpMethod.GET],
+      integration,
+      authorizationScopes: ['files:read'],
+    });
 
     new CfnOutput(this, 'ApiUrl', { value: api.apiEndpoint });
   }
