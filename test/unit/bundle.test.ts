@@ -50,7 +50,7 @@ it('builds a function that contains everything it needs', () => {
   });
   const [lambda] = Object.values(Template.fromStack(stack).findResources('AWS::Lambda::Function'));
   const { S3Key } = (lambda as { Properties: { Code: { S3Key: string } } }).Properties.Code;
-  const bundle = join(directory, `asset.${S3Key.replace('.zip', '')}`, 'index.mjs');
+  const bundle = join(directory, `asset.${S3Key.replace('.zip', '')}`, 'index.js');
 
   expect(JSON.parse(invokeBundle(bundle))).toMatchObject({ statusCode: 201 });
 }, 60_000);

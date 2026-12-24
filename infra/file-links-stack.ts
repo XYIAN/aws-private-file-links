@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import { CfnOutput, RemovalPolicy, Stack } from 'aws-cdk-lib';
+import { CfnOutput, Duration, RemovalPolicy, Stack } from 'aws-cdk-lib';
 import { HttpApi, HttpMethod } from 'aws-cdk-lib/aws-apigatewayv2';
 import { HttpJwtAuthorizer } from 'aws-cdk-lib/aws-apigatewayv2-authorizers';
 import { HttpLambdaIntegration } from 'aws-cdk-lib/aws-apigatewayv2-integrations';
@@ -31,7 +31,14 @@ export class FileLinksStack extends Stack {
       architecture: Architecture.ARM_64,
       memorySize: 256,
       environment: { BUCKET_NAME: bucket.bucketName },
-      bundling: { format: OutputFormat.ESM, minify: true, target: 'node24' },
+      timeout: Duration.seconds(10),
+      bundling: {
+        format: OutputFormat.CJS,
+        minify: true,
+        target: 'node24',
+        // Ship the SDK version the tests ran with, not the one in the Lambda runtime.
+        externalModules: [],
+      },
     });
     service.addToRolePolicy(
       new PolicyStatement({

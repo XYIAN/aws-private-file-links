@@ -13,7 +13,8 @@ describe('FileLinksStack', () => {
   let template: Template;
 
   beforeAll(() => {
-    const stack = new FileLinksStack(new App(), 'FileLinks', {
+    const withoutBundling = { 'aws:cdk:bundling-stacks': [] };
+    const stack = new FileLinksStack(new App({ context: withoutBundling }), 'FileLinks', {
       tokenIssuer: 'https://login.example.com/',
       tokenAudience: 'file-links',
     });
